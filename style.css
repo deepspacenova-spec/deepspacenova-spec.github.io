@@ -97,7 +97,19 @@ td { color: var(--bone-dim); }
 td.v { color: var(--bone); }
 .note { border-left: 2px solid var(--signal); padding: 4px 0 4px 16px; margin: 24px 0; color: var(--bone-dim); }
 
+/* 100-square chart */
+.shelf { margin: 24px 0 28px; }
+.shelf .cells { display: grid; grid-template-columns: repeat(20, 1fr); gap: 4px; }
+.shelf i { display: block; border: 1px solid var(--muted); }
+.shelf .cells i { aspect-ratio: 1; }
+.shelf i.o { background: var(--muted); }
+.shelf i.m { background: var(--signal); border-color: var(--signal); }
+.shelf figcaption { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; font-size: 14.5px; color: var(--bone-dim); }
+.shelf figcaption span { display: inline-flex; align-items: center; gap: 8px; }
+.shelf figcaption i { width: 12px; height: 12px; }
+
 @media (max-width: 760px) {
+  .shelf .cells { grid-template-columns: repeat(10, 1fr); max-width: 300px; }
   .hero { grid-template-columns: 1fr; padding-top: 44px; padding-bottom: 40px; gap: 32px; }
   .grid { grid-template-columns: 1fr; }
   .entry { grid-template-columns: 1fr; gap: 6px; }
