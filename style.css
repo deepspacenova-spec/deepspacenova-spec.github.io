@@ -116,3 +116,9 @@ td.v { color: var(--bone); }
   nav a { margin-left: 12px; }
   nav a.hide-sm { display: none; }
 }
+
+.qrs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 28px 0; }
+.qrs img { width: 100%; height: auto; display: block; }
+.qrs p { font-size: 15px; margin: 10px 0 0; color: var(--bone-dim); }
+.qrs strong { display: block; color: var(--bone); }
+@media (max-width: 600px) { .qrs { grid-template-columns: 1fr; max-width: 280px; } }
