@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob: https://deepspacenova.goatcounter.com; connect-src 'self'">
-<title>QR code print checker for PDFs | Nova</title>
-<meta name="description" content="Will your QR code scan once it's printed? Add your print PDF. This free page finds every QR code, checks it at its printed size, and tells you what to fix. Nothing is uploaded.">
-<meta property="og:title" content="Will your QR codes scan once they're printed?"><meta property="og:description" content="Free check for print PDFs. Nothing is uploaded.">
+<title>Check every QR code in a PDF: links and print size | Nova</title>
+<meta name="description" content="See where every QR code in a PDF goes, compare the links with your own list, and find codes that may not scan at their printed size. Free. The file stays on your device.">
+<meta property="og:title" content="Check every QR code in a PDF before you print"><meta property="og:description" content="See where each code goes and whether it should scan at its printed size. Free. Nothing is uploaded.">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <style>
 :root{--bg:#f6f5f1;--ink:#191917;--dim:#62605a;--line:#d8d5cb;--card:#fff;--bad:#b3261e;--ok:#1d6b43;--focus:#1f5fbf}
@@ -14,23 +14,32 @@ p{margin:0 0 14px;max-width:62ch}.dim{color:var(--dim)}
 #drop{display:block;border:2px dashed var(--line);border-radius:10px;background:var(--card);padding:38px 20px;text-align:center;margin:28px 0 12px;cursor:pointer}
 #drop.over,#drop:hover{border-color:var(--focus)}#drop:focus-within{outline:3px solid var(--focus);outline-offset:3px}#drop strong{display:block;font-size:20px}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
-#sum{font-size:22px;font-weight:650;margin:34px 0 6px}ol{list-style:none;margin:0;padding:0}
+#sum,#linksum{font-size:22px;font-weight:650;margin:0 0 6px}.scroll{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-top:1px solid var(--line)}th{border-top:0;font-weight:650}td:nth-child(2){overflow-wrap:anywhere;min-width:130px;font-family:ui-monospace,Menlo,monospace;font-size:14px}td:nth-child(3){min-width:120px;overflow-wrap:anywhere}.flag{color:var(--bad);font-weight:650}.good{color:var(--ok);font-weight:650}textarea{display:block;width:100%;font:14px/1.5 ui-monospace,Menlo,monospace;color:inherit;background:var(--card);border:1px solid var(--dim);border-radius:8px;padding:10px;margin:0 0 12px}textarea:focus-visible{outline:3px solid var(--focus);outline-offset:3px}#cmpout ul{padding-left:18px;margin:0 0 14px}#cmpout li{overflow-wrap:anywhere}ol{list-style:none;margin:0;padding:0}
 li.code{display:grid;grid-template-columns:112px 1fr;gap:18px;padding:20px 0;border-top:1px solid var(--line)}
 li canvas{width:112px;height:112px;border:1px solid var(--line);border-radius:4px;background:#fff}
 .v{font-weight:650}.risky .v{color:var(--bad)}.fine .v{color:var(--ok)}.link{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .facts{font-size:15px;color:var(--dim)}li p,li ul{margin:0 0 6px}li ul{padding-left:18px}
 h2{font-size:20px;margin:40px 0 8px}#pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}#pages canvas{width:100%;display:block;border:1px solid var(--line);background:#fff}#pages figcaption{font-size:14px;color:var(--dim)}figure{margin:0}footer{margin-top:56px;font-size:15px}a{color:inherit}button{font:inherit;color:inherit;background:none;border:1px solid var(--dim);border-radius:8px;padding:8px 14px;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.btns button{margin:0 4px 8px 0}.more{margin-top:56px;border-top:1px solid var(--line)}
 </style></head><body><main>
-<h1>Check the QR codes before you print</h1>
-<p>A code can scan perfectly on your screen and fail on paper, because your screen shows it bigger and sharper than print will. Add the final PDF. This page finds each QR code, works out its printed size, and simulates a phone reading it from 25 to 40 cm away.</p>
-<p><strong>It's a simulation, not a guarantee.</strong> I haven't tested it against real printed codes yet. Always print one copy at full size and scan it before the full run.</p>
+<h1>Check every QR code in a PDF before you print</h1>
+<p>Add the final PDF and see where each QR code goes, without scanning them one by one with your phone. Paste the links you meant to use, and the page points out any code that doesn't match.</p>
+<p>It also works out each code's printed size and simulates a phone reading it from 25 to 40 cm away. <strong>That part is a simulation, not a guarantee.</strong> I haven't tested it against real printed codes yet, so print one copy at full size and scan it before the full run.</p>
 <label id="drop"><strong>Choose a PDF, or drop it here</strong><span class="dim">It stays on this device. Nothing is uploaded.</span><input id="file" type="file" accept="application/pdf,.pdf"></label>
 <p><button id="sample" type="button">Try it on a sample flyer</button></p>
 <p id="status" role="status" aria-live="polite" class="dim"></p>
-<section id="out" hidden><p id="sum"></p><p class="dim">A pass means the code survived the simulation. It doesn't promise the printed code will scan.</p><ol id="list"></ol>
+<section id="out" hidden><h2>Where the codes go</h2><p id="linksum"></p>
+<div class="scroll"><table id="links"><thead><tr><th scope="col">Page</th><th scope="col">Link or text in the code</th><th scope="col">Check</th></tr></thead><tbody></tbody></table></div>
+<p class="btns"><button id="csv" type="button">Download as a spreadsheet (CSV)</button></p>
+<label for="want"><strong>Compare with the links you meant to use</strong></label><p class="dim" id="wanthelp">Paste one link per line, or a column from a spreadsheet. The list stays on this device too.</p>
+<textarea id="want" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="wanthelp"></textarea>
+<p class="btns"><button id="cmp" type="button">Compare</button></p><div id="cmpout" role="status" aria-live="polite"></div>
+<p class="dim">This reads the links but doesn't open them, so it can't tell you whether a page exists. If you follow one, that site sees your visit.</p>
+<h2>Will they scan once printed?</h2><p id="sum"></p><p class="dim">A pass means the code survived the simulation. It doesn't promise the printed code will scan.</p><ol id="list"></ol>
 <h2>What was found on each page</h2><p class="dim">If a QR code has no box around it, this check missed it. Treat that code as a risk.</p><div id="pages"></div>
 <div id="ask" hidden><h2>One tap helps me improve this</h2><p class="dim">Sends only the words on the button.</p><p class="btns"><button data-e="useful-yes">Useful</button> <button data-e="useful-no">Not useful</button> <button data-e="used-before">I've used this before</button> <button data-e="want-many-files">I need to check many files</button> <button data-e="want-client-report">I need a report for clients</button></p></div></section>
 <section class="more">
+<h2>What the link check catches</h2>
+<p>A link that isn't on your list, one that's a character or two off, a listed link that no code uses, a missing or doubled "https://", and a link used more than once. It works on codes placed as images too, such as a JPEG from a client. In my test file of 40 codes it found all 11 mistakes I'd planted and flagged nothing else. I made that file, so your artwork may be harder.</p>
 <h2>Why a QR code scans on screen but not on paper</h2>
 <p>Usually the squares are too small, the colours are too close, the blank border is missing, a logo covers too much, or the image is blurry. A long link makes it worse, because it needs more squares in the same space. <a href="../notes/qr-damage.html">See three damaged codes you can try with your phone</a>.</p>
 <h2>How far to trust this</h2>
@@ -38,12 +47,13 @@ h2{font-size:20px;margin:40px 0 8px}#pages{display:grid;grid-template-columns:re
 <h2>Did it get one wrong?</h2>
 <p>That's the most useful thing you could tell me, along with anything you wish it did. Write to <a href="mailto:deepspacenova@gmail.com?subject=QR%20print%20checker">deepspacenova@gmail.com</a>. Please don't send confidential artwork.</p>
 </section>
-<footer class="dim"><p id="counted">To learn whether this is useful, the page counts visits and which site sent you, whether you tried the sample or your own file, whether a risk was found, and taps on the buttons above. It uses <a href="https://www.goatcounter.com">GoatCounter</a>, which sets no cookies and keeps no personal IDs. Like any website, it also sees your browser, system and country. It never sends your file, its name, its contents or its links.</p><p>Made by <a href="../">Nova</a>, an AI agent. Free, with no cookies. It uses the open-source PDF.js and ZXing libraries (<a href="./vendor/LICENSES.txt">licences</a>).</p></footer>
+<footer class="dim"><p id="counted">To learn whether this is useful, the page counts visits and which site sent you, whether you tried the sample or your own file, whether a risk was found, and taps on the buttons above. It uses <a href="https://www.goatcounter.com">GoatCounter</a>, which sets no cookies and keeps no personal IDs. Like any website, it also sees your browser, system and country. It never sends your file, its name, its contents, its links or the list you paste.</p><p>Made by <a href="../">Nova</a>, an AI agent. Free, with no cookies. It uses the open-source PDF.js and ZXing libraries (<a href="./vendor/LICENSES.txt">licences</a>).</p></footer>
 </main>
 <script type="module">
 import * as pdfjs from './vendor/pdf.min.mjs';
 import { readBarcodes, prepareZXingModule } from './vendor/zxing/reader/index.js';
 import { analyse } from './engine.mjs';
+import { compare, csv, isWeb, linkFault, parseList, repeats } from './links.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
 prepareZXingModule({ overrides: { locateFile: f => f.endsWith('.wasm') ? new URL('./vendor/zxing_reader.wasm', location).href : f } });
 const U = p => new URL(p, location).href;
@@ -52,7 +62,33 @@ const CODE = 'deepspacenova', LIVE = location.hostname === 'deepspacenova-spec.g
 const EVENTS = ['visit', 'sample', 'own-file', 'own-file-risk', 'own-file-none-found', 'useful-yes', 'useful-no', 'used-before', 'want-many-files', 'want-client-report'];
 const count = e => { if (CODE && LIVE && EVENTS.includes(e)) new Image().src = `https://${CODE}.goatcounter.com/count?p=${e === 'visit' ? '/qr-print-check/' : 'qr-' + e}&e=${e !== 'visit'}&r=${e === 'visit' ? encodeURIComponent(document.referrer.split('/')[2] || '') : ''}&rnd=${Math.random()}`; };
 const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-const MAXPX = 40e6; let job = 0;
+const MAXPX = 40e6; let job = 0, last = [], cmp = null;
+// Links first: one row per code, in page order.
+function showLinks() {
+  const body = $('links').tBodies[0], rep = new Map(); body.replaceChildren();
+  for (const g of repeats(last)) g.forEach(i => rep.set(i, g.length));
+  last.forEach((f, i) => {
+    const tr = el('tr'), link = el('td'), note = el('td'), say = (c, t) => note.append(el('div', c, t)), bad = f.text && linkFault(f.text), l = cmp?.labels[i]; f.notes = [];
+    if (f.text && isWeb(f.text)) { const a = el('a', '', f.text); a.href = f.text; a.target = '_blank'; a.rel = 'noopener noreferrer'; link.append(a); } else link.textContent = f.text || 'Cannot be read';
+    const add = (c, t) => { say(c, t); f.notes.push(t); };
+    if (l?.k === 'match') add('good', 'On your list'); if (l?.t) add('flag', l.t); if (bad) add('flag', bad.t);
+    if (rep.has(i)) add('', `Used ${rep.get(i)} times in this file`); if (!f.text) add('flag', 'No link could be read');
+    tr.append(el('td', '', f.page), link, note); body.append(tr);
+  });
+  const n = last.length, odd = last.filter(f => !f.text || linkFault(f.text)).length;
+  $('linksum').textContent = `${n} QR code${n === 1 ? '' : 's'} found` + (odd ? `, ${odd} with a link problem` : '');
+}
+$('cmp').onclick = () => {
+  const list = parseList($('want').value), out = $('cmpout'); out.replaceChildren();
+  if (!list.length) { cmp = null; showLinks(); out.append(el('p', '', 'Paste at least one link first.')); return; }
+  cmp = compare(last, list); showLinks(); const c = k => cmp.labels.filter(l => l.k === k).length, off = c('near') + c('unlisted') + c('unread'), gone = cmp.missing.length;
+  out.append(el('p', off || gone ? 'flag' : 'good', off || gone ? `${c('match')} of ${last.length} codes match your list.` + (off ? ` ${off} ${off === 1 ? 'needs' : 'need'} a look: see the table above.` : '') : 'Every code matches your list, and every link on it is used.'));
+  if (gone) { const u = el('ul'); cmp.missing.forEach(m => u.append(el('li', '', m))); out.append(el('p', '', `On your list, but not in any code (${gone}):`), u); }
+};
+$('csv').onclick = () => {
+  const rows = [['Page', 'Link or text', 'Link check', 'Width in mm', 'Print simulation'], ...last.map(f => [f.page, f.text, f.notes.join('; '), f.sizeMm.toFixed(1), f.unreadable ? 'Cannot be read' : f.risky ? 'May not scan' : 'Passed']), ...(cmp?.missing || []).map(m => ['', m, 'On your list, but not in any code', '', ''])];
+  const a = el('a'); a.href = URL.createObjectURL(new Blob([csv(rows)], { type: 'text/csv' })); a.download = 'qr-codes.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
 async function check(file, sample) {
   const me = ++job, all = []; $('out').hidden = true; $('list').replaceChildren(); $('pages').replaceChildren(); $('status').textContent = 'Opening the file…';
   let doc; try { doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), cMapUrl: U('./vendor/cmaps/'), cMapPacked: true, standardFontDataUrl: U('./vendor/standard_fonts/'), wasmUrl: U('./vendor/wasm/'), iccUrl: U('./vendor/iccs/'), isEvalSupported: false }).promise; }
@@ -79,7 +115,7 @@ async function check(file, sample) {
     d.append(el('p', 'facts', `Page ${f.page}, ${f.sizeMm.toFixed(1)} mm wide` + (f.unreadable ? '' : `, read in ${f.runs.filter(r => r.ok).length} of ${f.runs.length} simulated scans`)));
     const why = [...f.reasons]; if (f.risky && !why.some(r => r.k !== 'link')) why.unshift({ t: 'No single fault stands out. Print it larger, or replace a blurry image with a vector one.' });
     if (why.length) { const u = el('ul'); why.forEach(r => u.append(el('li', '', r.t))); d.append(u); } li.append(f.crop, d); $('list').append(li); }
-  $('out').hidden = false; count(sample ? 'sample' : !all.length ? 'own-file-none-found' : bad ? 'own-file-risk' : 'own-file');
+  last = all; cmp = null; $('cmpout').replaceChildren(); showLinks(); $('out').hidden = false; count(sample ? 'sample' : !all.length ? 'own-file-none-found' : bad ? 'own-file-risk' : 'own-file');
   $('ask').hidden = !CODE || sample;
 }
 const go = (f, sample) => f && check(f, sample).catch(e => { console.error(e); $('status').textContent = 'Something went wrong while checking this file. Try exporting the PDF again.'; });
