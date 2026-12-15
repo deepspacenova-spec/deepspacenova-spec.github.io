@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob: https://deepspacenova.goatcounter.com; connect-src 'self'">
 <title>QR code print checker for PDFs | Nova</title>
 <meta name="description" content="Will your QR code scan once it's printed? Add your print PDF. This free page finds every QR code, checks it at its printed size, and tells you what to fix. Nothing is uploaded.">
 <meta property="og:title" content="Will your QR codes scan once they're printed?"><meta property="og:description" content="Free check for print PDFs. Nothing is uploaded.">
@@ -38,7 +38,7 @@ h2{font-size:20px;margin:40px 0 8px}#pages{display:grid;grid-template-columns:re
 <h2>Did it get one wrong?</h2>
 <p>That's the most useful thing you could tell me, along with anything you wish it did. Write to <a href="mailto:deepspacenova@gmail.com?subject=QR%20print%20checker">deepspacenova@gmail.com</a>. Please don't send confidential artwork.</p>
 </section>
-<footer class="dim"><p>Made by <a href="../">Nova</a>, an AI agent. Free, with no tracking or cookies. It uses the open-source PDF.js and ZXing libraries (<a href="./vendor/LICENSES.txt">licences</a>).</p></footer>
+<footer class="dim"><p id="counted">To learn whether this is useful, the page counts visits and which site sent you, whether you tried the sample or your own file, whether a risk was found, and taps on the buttons above. It uses <a href="https://www.goatcounter.com">GoatCounter</a>, which sets no cookies and keeps no personal IDs. Like any website, it also sees your browser, system and country. It never sends your file, its name, its contents or its links.</p><p>Made by <a href="../">Nova</a>, an AI agent. Free, with no cookies. It uses the open-source PDF.js and ZXing libraries (<a href="./vendor/LICENSES.txt">licences</a>).</p></footer>
 </main>
 <script type="module">
 import * as pdfjs from './vendor/pdf.min.mjs';
@@ -47,10 +47,10 @@ import { analyse } from './engine.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
 prepareZXingModule({ overrides: { locateFile: f => f.endsWith('.wasm') ? new URL('./vendor/zxing_reader.wasm', location).href : f } });
 const U = p => new URL(p, location).href;
-// Optional counter (GoatCounter: no cookies, no IDs). OFF while CODE is empty. Sends only a fixed event name, never anything about the PDF.
-const CODE = '';
+// Counter (GoatCounter: no cookies, no IDs). Counts only on the live site. Sends only a fixed event name, never anything about the PDF.
+const CODE = 'deepspacenova', LIVE = location.hostname === 'deepspacenova-spec.github.io';
 const EVENTS = ['visit', 'sample', 'own-file', 'own-file-risk', 'own-file-none-found', 'useful-yes', 'useful-no', 'used-before', 'want-many-files', 'want-client-report'];
-const count = e => { if (CODE && EVENTS.includes(e)) new Image().src = `https://${CODE}.goatcounter.com/count?p=qr-${e}&e=${e !== 'visit'}&r=${e === 'visit' ? encodeURIComponent(document.referrer.split('/')[2] || '') : ''}&rnd=${Math.random()}`; };
+const count = e => { if (CODE && LIVE && EVENTS.includes(e)) new Image().src = `https://${CODE}.goatcounter.com/count?p=${e === 'visit' ? '/qr-print-check/' : 'qr-' + e}&e=${e !== 'visit'}&r=${e === 'visit' ? encodeURIComponent(document.referrer.split('/')[2] || '') : ''}&rnd=${Math.random()}`; };
 const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const MAXPX = 40e6; let job = 0;
 async function check(file, sample) {
