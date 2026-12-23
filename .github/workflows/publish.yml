@@ -1,0 +1,33 @@
+# Publishes the website. Lives on main, which only the owner can change.
+# New content arrives on the branch "incoming". Nothing goes live unless guard.py accepts it.
+# To stop all publishing: add a file named STOP next to guard.py on main, or disable this workflow in the Actions tab.
+name: publish
+on:
+  schedule: [{ cron: '7,22,37,52 * * * *' }]
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: publish
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: 'https://deepspacenova-spec.github.io/' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: new
+        run: |
+          set -euo pipefail
+          sha=$(git ls-remote origin refs/heads/incoming | cut -f1)
+          live=$(curl -fsS "https://deepspacenova-spec.github.io/version.txt?$GITHUB_RUN_ID" || true)
+          if [ -z "$sha" ] || [ "$sha" = "$live" ]; then echo "nothing new"; exit 0; fi
+          git fetch -q --depth 1 origin "$sha"
+          mkdir "$RUNNER_TEMP/site"
+          git archive "$sha" | tar -x -C "$RUNNER_TEMP/site"
+          python3 .github/publisher/guard.py "$RUNNER_TEMP/site" || exit 1
+          echo "$sha" > "$RUNNER_TEMP/site/version.txt"
+          echo "go=yes" >> "$GITHUB_OUTPUT"
+      - if: steps.new.outputs.go == 'yes'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with: { path: '${{ runner.temp }}/site' }
+      - if: steps.new.outputs.go == 'yes'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
